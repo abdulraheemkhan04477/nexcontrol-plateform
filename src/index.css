@@ -1,0 +1,205 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+:root {
+  --nc-bg: #eef2f6;
+  --nc-sidebar: #ffffff;
+  --nc-navbar: #ffffff;
+  --nc-card: #ffffff;
+  --nc-card-elevated: #f6f8fb;
+  --nc-input: #f8fafc;
+  --nc-border: #dce3ee;
+  --nc-border-subtle: #c5d0e0;
+  --nc-text: #0f172a;
+  --nc-text-secondary: #475569;
+  --nc-text-muted: #64748b;
+  --nc-accent: #2563eb;
+  --nc-accent-bright: #1d4ed8;
+  --nc-accent-fg: #ffffff;
+  --nc-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 1px rgba(15, 23, 42, 0.03);
+  --nc-terminal-bg: #0f172a;
+  --nc-cyan: #0e7490;
+  --nc-cyan-bg: rgba(8, 145, 178, 0.12);
+  --nc-emerald: #047857;
+  --nc-emerald-bg: rgba(16, 185, 129, 0.12);
+  --nc-amber: #b45309;
+  --nc-amber-bg: rgba(245, 158, 11, 0.14);
+  --nc-red: #dc2626;
+  --nc-red-bg: rgba(239, 68, 68, 0.12);
+  --nc-grid-line: rgba(148, 163, 184, 0.18);
+  color-scheme: light;
+}
+
+html.dark {
+  --nc-bg: #0a0e17;
+  --nc-sidebar: #0e1420;
+  --nc-navbar: #0d1320;
+  --nc-card: #121926;
+  --nc-card-elevated: #0c121d;
+  --nc-input: #0b101b;
+  --nc-border: #1e293b;
+  --nc-border-subtle: #273549;
+  --nc-text: #f1f5f9;
+  --nc-text-secondary: #94a3b8;
+  --nc-text-muted: #64748b;
+  --nc-accent: #5596ff;
+  --nc-accent-bright: #60a5fa;
+  --nc-accent-fg: #09111e;
+  --nc-card-shadow: none;
+  --nc-terminal-bg: #080c14;
+  --nc-cyan: #22d3ee;
+  --nc-cyan-bg: rgba(6, 182, 212, 0.15);
+  --nc-emerald: #22c55e;
+  --nc-emerald-bg: rgba(34, 197, 94, 0.14);
+  --nc-amber: #f59e0b;
+  --nc-amber-bg: rgba(245, 158, 11, 0.15);
+  --nc-red: #ef4444;
+  --nc-red-bg: rgba(239, 68, 68, 0.15);
+  --nc-grid-line: rgba(51, 65, 85, 0.35);
+  color-scheme: dark;
+}
+
+* {
+  border-color: var(--nc-border);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--nc-bg);
+  color: var(--nc-text);
+  overflow-x: hidden;
+}
+
+/* Light Mode semantic contrast tuning while keeping Dark Mode Stitch fidelity */
+html:not(.dark) .text-cyan-400 {
+  color: #0e7490;
+}
+
+html:not(.dark) .text-emerald-400 {
+  color: #047857;
+}
+
+html:not(.dark) .text-red-400 {
+  color: #dc2626;
+}
+
+html:not(.dark) .text-amber-400,
+html:not(.dark) .text-amber-300 {
+  color: #b45309;
+}
+
+html:not(.dark) .text-\[\#5596ff\],
+html:not(.dark) .text-\[\#60a5fa\],
+html:not(.dark) .text-\[\#7c9cff\] {
+  color: #2563eb;
+}
+
+html:not(.dark) .bg-\[\#5596ff\] {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+html:not(.dark) .border-\[\#5596ff\] {
+  border-color: #2563eb;
+}
+
+html:not(.dark) .text-\[\#08101d\],
+html:not(.dark) .text-\[\#09111e\] {
+  color: #ffffff;
+}
+
+html:not(.dark) .bg-\[\#c7d7fe\] {
+  background-color: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+/* Preserve bright terminal syntax colors inside dark log consoles in both themes */
+.nc-terminal {
+  background-color: var(--nc-terminal-bg);
+  color: #e2e8f0;
+}
+
+html:not(.dark) .nc-terminal .text-cyan-400,
+html:not(.dark) .nc-terminal .text-cyan-300 {
+  color: #22d3ee;
+}
+
+html:not(.dark) .nc-terminal .text-emerald-400,
+html:not(.dark) .nc-terminal .text-emerald-300 {
+  color: #34d399;
+}
+
+html:not(.dark) .nc-terminal .text-red-400 {
+  color: #f87171;
+}
+
+/* Custom thin SCADA scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.55);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom range slider for Control Center & I/O AO */
+input[type="range"].scada-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  outline: none;
+}
+
+input[type="range"].scada-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--nc-accent);
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+  transition: transform 0.12s ease;
+}
+
+html.dark input[type="range"].scada-slider::-webkit-slider-thumb {
+  background: #60a5fa;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25);
+}
+
+input[type="range"].scada-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
