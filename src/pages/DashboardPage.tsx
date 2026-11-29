@@ -76,133 +76,117 @@ export function DashboardPage() {
         }
       />
 
-      {/* Row 1: 6 KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-        <Card className="p-3.5">
-          <div className="flex items-start justify-between mb-2">
-            <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-[var(--nc-text-muted)]">
-              TOTAL DEVICES
-            </span>
-            <span className="rounded p-1 bg-[var(--nc-card-elevated)] border border-[var(--nc-border)] text-[#5596ff]">
-              <Settings2 className="h-3.5 w-3.5" />
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2 mb-2">
-            <span className="text-2xl font-bold font-mono-tabular">{totalCount}</span>
-            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-mono-tabular text-emerald-400">
-              +2 this week
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[var(--nc-text-muted)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#5596ff]" />
-            Registered endpoints
-          </div>
-        </Card>
+      {/* Row 1: 6 Rectangular KPI Cards (3 top + 3 bottom) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        {[
+          {
+            label: 'TOTAL DEVICES',
+            value: String(totalCount),
+            badge: '+2 this week',
+            badgeClass: 'bg-emerald-500/15 text-emerald-400',
+            footer: 'Registered endpoints',
+            meta: 'ALL BUSES',
+            dotClass: 'bg-[#5596ff]',
+            iconWrap: 'bg-[var(--nc-card-elevated)] border-[var(--nc-border)] text-[#5596ff]',
+            Icon: Settings2,
+            targetPage: 'devices' as const,
+          },
+          {
+            label: 'ONLINE DEVICES',
+            value: String(displayOnline),
+            badge: `${((displayOnline / totalCount) * 100).toFixed(1)}% uptime`,
+            badgeClass: 'bg-emerald-500/15 text-emerald-400',
+            footer: 'Nominal telemetry',
+            meta: `${displayOnline} / ${totalCount} ACTIVE`,
+            dotClass: 'bg-emerald-400',
+            iconWrap: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
+            Icon: CheckCircle2,
+            targetPage: 'devices' as const,
+          },
+          {
+            label: 'OFFLINE DEVICES',
+            value: String(offlineCount + 1),
+            badge: '2 warn / 1 fault',
+            badgeClass: 'bg-red-500/15 text-red-400',
+            footer: 'Requires inspection',
+            meta: 'DIAGNOSTICS',
+            dotClass: 'bg-red-400',
+            iconWrap: 'bg-red-500/10 border-red-500/20 text-red-400',
+            Icon: AlertTriangle,
+            targetPage: 'alarms' as const,
+          },
+          {
+            label: 'ACTIVE PROTOCOLS',
+            value: '4',
+            badge: 'Multi-bus',
+            badgeClass: 'bg-cyan-500/15 text-cyan-400',
+            footer: 'CAN / RS485 / Modbus / MQTT',
+            meta: '4 STACKS UP',
+            dotClass: 'bg-cyan-400',
+            iconWrap: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400',
+            Icon: Network,
+            targetPage: 'protocols' as const,
+          },
+          {
+            label: 'ACTIVE COMMANDS',
+            value: '18',
+            badge: '100% ack rate',
+            badgeClass: 'bg-emerald-500/15 text-emerald-400',
+            footer: 'Avg latency 12ms',
+            meta: 'SIM BUFFER',
+            dotClass: 'bg-emerald-400',
+            iconWrap: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
+            Icon: Terminal,
+            targetPage: 'control' as const,
+          },
+          {
+            label: 'COMM ERRORS',
+            value: '2',
+            badge: '-14% vs 24h',
+            badgeClass: 'bg-emerald-500/15 text-emerald-400',
+            footer: 'CRC / Timeout',
+            meta: '0.08% RATE',
+            dotClass: 'bg-emerald-400',
+            iconWrap: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
+            Icon: Activity,
+            targetPage: 'comm-monitor' as const,
+          },
+        ].map((kpi) => {
+          const KpiIcon = kpi.Icon
+          return (
+            <Card
+              key={kpi.label}
+              onClick={() => setActivePage(kpi.targetPage)}
+              className="px-4 py-3.5 hover:border-[#5596ff]/60 transition-colors cursor-pointer flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-[11px] font-mono-tabular uppercase tracking-wider text-[var(--nc-text-muted)]">
+                  {kpi.label}
+                </span>
+                <span className={cn('rounded-md p-1.5 border', kpi.iconWrap)}>
+                  <KpiIcon className="h-4 w-4" />
+                </span>
+              </div>
 
-        <Card className="p-3.5">
-          <div className="flex items-start justify-between mb-2">
-            <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-[var(--nc-text-muted)]">
-              ONLINE DEVICES
-            </span>
-            <span className="rounded p-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-              <CheckCircle2 className="h-3.5 w-3.5" />
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2 mb-2">
-            <span className="text-2xl font-bold font-mono-tabular">{displayOnline}</span>
-            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-mono-tabular text-emerald-400">
-              {((displayOnline / totalCount) * 100).toFixed(1)}% uptime
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[var(--nc-text-muted)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            Nominal telemetry
-          </div>
-        </Card>
+              <div className="flex items-baseline justify-between gap-3 my-1">
+                <span className="text-3xl font-bold font-mono-tabular tracking-tight">{kpi.value}</span>
+                <span className={cn('rounded px-2 py-0.5 text-[11px] font-mono-tabular font-medium', kpi.badgeClass)}>
+                  {kpi.badge}
+                </span>
+              </div>
 
-        <Card className="p-3.5">
-          <div className="flex items-start justify-between mb-2">
-            <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-[var(--nc-text-muted)]">
-              OFFLINE DEVICES
-            </span>
-            <span className="rounded p-1 bg-red-500/10 border border-red-500/20 text-red-400">
-              <AlertTriangle className="h-3.5 w-3.5" />
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2 mb-2">
-            <span className="text-2xl font-bold font-mono-tabular">{offlineCount + 1}</span>
-            <span className="rounded bg-red-500/15 px-1.5 py-0.5 text-[10px] font-mono-tabular text-red-400">
-              2 warn / 1 fault
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[var(--nc-text-muted)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-red-400" />
-            Requires inspection
-          </div>
-        </Card>
-
-        <Card className="p-3.5">
-          <div className="flex items-start justify-between mb-2">
-            <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-[var(--nc-text-muted)]">
-              ACTIVE PROTOCOLS
-            </span>
-            <span className="rounded p-1 bg-cyan-500/10 border border-cyan-500/20 text-cyan-400">
-              <Network className="h-3.5 w-3.5" />
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2 mb-2">
-            <span className="text-2xl font-bold font-mono-tabular">4</span>
-            <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 text-[10px] font-mono-tabular text-cyan-400">
-              Multi-bus
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[var(--nc-text-muted)] truncate">
-            <span className="h-1.5 w-1.5 rounded-full bg-cyan-400 shrink-0" />
-            <span className="truncate">CAN/RS485/Modbus/MQTT</span>
-          </div>
-        </Card>
-
-        <Card className="p-3.5">
-          <div className="flex items-start justify-between mb-2">
-            <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-[var(--nc-text-muted)]">
-              ACTIVE COMMANDS
-            </span>
-            <span className="rounded p-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-              <Terminal className="h-3.5 w-3.5" />
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2 mb-2">
-            <span className="text-2xl font-bold font-mono-tabular">18</span>
-            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-mono-tabular text-emerald-400">
-              100% ack rate
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[var(--nc-text-muted)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            Avg latency 12ms
-          </div>
-        </Card>
-
-        <Card className="p-3.5">
-          <div className="flex items-start justify-between mb-2">
-            <span className="text-[10px] font-mono-tabular uppercase tracking-wider text-[var(--nc-text-muted)]">
-              COMM ERRORS
-            </span>
-            <span className="rounded p-1 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-              <Activity className="h-3.5 w-3.5" />
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2 mb-2">
-            <span className="text-2xl font-bold font-mono-tabular">2</span>
-            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-mono-tabular text-emerald-400">
-              -14% vs 24h
-            </span>
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[var(--nc-text-muted)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-            CRC / Timeout
-          </div>
-        </Card>
+              <div className="flex items-center justify-between gap-2 pt-2.5 mt-2.5 border-t border-[var(--nc-border)] text-[11px]">
+                <span className="flex items-center gap-1.5 text-[var(--nc-text-muted)] truncate">
+                  <span className={cn('h-1.5 w-1.5 rounded-full shrink-0', kpi.dotClass)} />
+                  <span className="truncate">{kpi.footer}</span>
+                </span>
+                <span className="font-mono-tabular text-[10px] text-[var(--nc-text-muted)] shrink-0">
+                  {kpi.meta}
+                </span>
+              </div>
+            </Card>
+          )
+        })}
       </div>
 
       {/* Row 2: Protocol & Controller Status */}

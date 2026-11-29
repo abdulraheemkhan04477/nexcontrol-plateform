@@ -25,20 +25,46 @@ interface NavItem {
   icon: React.ComponentType<{ className?: string }>
 }
 
-export const SIDEBAR_ITEMS: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
-  { id: 'devices', label: 'Device Management', icon: Cpu },
-  { id: 'protocols', label: 'Protocol Management', icon: Waypoints },
-  { id: 'control', label: 'Control Center', icon: Sliders },
-  { id: 'io-monitoring', label: 'I/O Monitoring', icon: Radio },
-  { id: 'network', label: 'Network & Gateway', icon: Network },
-  { id: 'mqtt', label: 'MQTT Management', icon: Repeat },
-  { id: 'linux-gateway', label: 'Linux Gateway', icon: Server },
-  { id: 'comm-monitor', label: 'Communication Monitor', icon: Activity },
-  { id: 'alarms', label: 'Alarms & Events', icon: AlertTriangle },
-  { id: 'reports', label: 'Data & Reports', icon: BarChart3 },
-  { id: 'settings', label: 'Settings', icon: Settings },
+interface NavGroup {
+  id: string
+  title: string
+  items: NavItem[]
+}
+
+export const SIDEBAR_GROUPS: NavGroup[] = [
+  {
+    id: 'operations',
+    title: 'Core Operations',
+    items: [
+      { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid },
+      { id: 'devices', label: 'Device Management', icon: Cpu },
+      { id: 'protocols', label: 'Protocol Management', icon: Waypoints },
+      { id: 'control', label: 'Control Center', icon: Sliders },
+      { id: 'io-monitoring', label: 'I/O Monitoring', icon: Radio },
+    ],
+  },
+  {
+    id: 'infrastructure',
+    title: 'Infrastructure & Bus',
+    items: [
+      { id: 'network', label: 'Network & Gateway', icon: Network },
+      { id: 'mqtt', label: 'MQTT Management', icon: Repeat },
+      { id: 'linux-gateway', label: 'Linux Gateway', icon: Server },
+      { id: 'comm-monitor', label: 'Communication Monitor', icon: Activity },
+    ],
+  },
+  {
+    id: 'system',
+    title: 'Diagnostics & System',
+    items: [
+      { id: 'alarms', label: 'Alarms & Events', icon: AlertTriangle },
+      { id: 'reports', label: 'Data & Reports', icon: BarChart3 },
+      { id: 'settings', label: 'Settings', icon: Settings },
+    ],
+  },
 ]
+
+export const SIDEBAR_ITEMS: NavItem[] = SIDEBAR_GROUPS.flatMap((group) => group.items)
 
 function NexcontrolLogoMark() {
   return (
@@ -82,8 +108,8 @@ export function Sidebar() {
       <aside
         className={cn(
           'fixed inset-y-0 left-0 z-50 flex flex-col border-r border-[var(--nc-border)] bg-[var(--nc-sidebar)] transition-all duration-200 lg:static lg:translate-x-0',
-          compactSidebar ? 'lg:w-[64px]' : 'lg:w-[228px]',
-          mobileSidebarOpen ? 'w-[240px] translate-x-0' : '-translate-x-full'
+          compactSidebar ? 'lg:w-[64px]' : 'lg:w-[238px]',
+          mobileSidebarOpen ? 'w-[248px] translate-x-0' : '-translate-x-full'
         )}
       >
         {/* Brand Header */}
@@ -101,10 +127,10 @@ export function Sidebar() {
             <NexcontrolLogoMark />
             {!compactSidebar && (
               <div className="min-w-0">
-                <div className="text-xs font-bold tracking-wider text-[var(--nc-text)] leading-tight">
+                <div className="text-[12.5px] font-bold tracking-wider text-[var(--nc-text)] leading-tight">
                   NEXCONTROL
                 </div>
-                <div className="text-[10px] text-[var(--nc-text-muted)] leading-tight truncate">
+                <div className="text-[10.5px] text-[var(--nc-text-muted)] leading-tight truncate">
                   Industrial Automation Platform
                 </div>
               </div>
@@ -131,51 +157,66 @@ export function Sidebar() {
           </button>
         </div>
 
-        {/* Navigation Items */}
-        <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-1">
-          {SIDEBAR_ITEMS.map((item) => {
-            const Icon = item.icon
-            const isActive = activePage === item.id
-            const showAlarmCount = item.id === 'alarms' && unackCount > 0
+        {/* Grouped Navigation Items */}
+        <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-3">
+          {SIDEBAR_GROUPS.map((group, groupIdx) => (
+            <div
+              key={group.id}
+              className={cn(groupIdx > 0 && 'border-t border-[var(--nc-border)] pt-3')}
+            >
+              {!compactSidebar && (
+                <div className="px-2.5 mb-1.5 text-[10px] font-mono-tabular font-semibold uppercase tracking-[0.1em] text-[var(--nc-text-muted)]">
+                  {group.title}
+                </div>
+              )}
 
-            return (
-              <button
-                key={item.id}
-                type="button"
-                title={compactSidebar ? item.label : undefined}
-                onClick={() => handleSelect(item.id)}
-                className={cn(
-                  'group flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-xs font-medium transition-colors cursor-pointer',
-                  compactSidebar && 'justify-center px-0',
-                  isActive
-                    ? 'bg-[var(--nc-accent)] text-[var(--nc-accent-fg)] font-semibold shadow-sm'
-                    : 'text-[var(--nc-text-secondary)] hover:bg-[var(--nc-card-elevated)] hover:text-[var(--nc-text)]'
-                )}
-              >
-                <Icon
-                  className={cn(
-                    'h-4 w-4 shrink-0',
-                    isActive
-                      ? 'text-[var(--nc-accent-fg)]'
-                      : 'text-[var(--nc-text-muted)] group-hover:text-[var(--nc-text)]'
-                  )}
-                />
-                {!compactSidebar && <span className="truncate flex-1 text-left">{item.label}</span>}
-                {!compactSidebar && showAlarmCount && (
-                  <span
-                    className={cn(
-                      'rounded px-1.5 py-0.2 text-[10px] font-mono-tabular font-semibold',
-                      isActive
-                        ? 'bg-black/15 text-[var(--nc-accent-fg)]'
-                        : 'bg-red-500/15 text-red-600 dark:text-red-400'
-                    )}
-                  >
-                    {unackCount}
-                  </span>
-                )}
-              </button>
-            )
-          })}
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon
+                  const isActive = activePage === item.id
+                  const showAlarmCount = item.id === 'alarms' && unackCount > 0
+
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      title={compactSidebar ? item.label : undefined}
+                      onClick={() => handleSelect(item.id)}
+                      className={cn(
+                        'group flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-[12.5px] font-medium transition-colors cursor-pointer',
+                        compactSidebar && 'justify-center px-0',
+                        isActive
+                          ? 'bg-[var(--nc-accent)] text-[var(--nc-accent-fg)] font-semibold shadow-sm'
+                          : 'text-[var(--nc-text-secondary)] hover:bg-[var(--nc-card-elevated)] hover:text-[var(--nc-text)]'
+                      )}
+                    >
+                      <Icon
+                        className={cn(
+                          'h-4 w-4 shrink-0',
+                          isActive
+                            ? 'text-[var(--nc-accent-fg)]'
+                            : 'text-[var(--nc-text-muted)] group-hover:text-[var(--nc-text)]'
+                        )}
+                      />
+                      {!compactSidebar && <span className="truncate flex-1 text-left">{item.label}</span>}
+                      {!compactSidebar && showAlarmCount && (
+                        <span
+                          className={cn(
+                            'rounded px-1.5 py-0.5 text-[10px] font-mono-tabular font-semibold leading-none',
+                            isActive
+                              ? 'bg-black/15 text-[var(--nc-accent-fg)]'
+                              : 'bg-red-500/15 text-red-600 dark:text-red-400'
+                          )}
+                        >
+                          {unackCount}
+                        </span>
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
         {/* Expand button when collapsed */}
